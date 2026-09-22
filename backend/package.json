@@ -1,0 +1,23 @@
+{
+  "name": "italy-train-alert",
+  "version": "1.0.0",
+  "description": "한국인 여행자를 위한 이탈리아 기차 파업/지연/플랫폼 변경 알리미",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "gen-vapid": "web-push generate-vapid-keys"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3",
+    "node-fetch": "^2.7.0",
+    "web-push": "^3.6.7",
+    "xml2js": "^0.6.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

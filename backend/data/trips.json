@@ -1,0 +1,72 @@
+{
+  "_안내": "여행 구간을 여기에 추가/수정하세요. 배열에 항목을 추가하면 앱에 자동으로 반영됩니다.",
+  "_필드설명": {
+    "id": "구간 고유 ID (영문/숫자, 중복 불가)",
+    "operator": "italo 또는 trenitalia",
+    "trainNumber": "열차번호",
+    "date": "여행 날짜 (YYYY-MM-DD, 이탈리아 현지 기준)",
+    "originStationName": "출발역 이름 (한국어 표기)",
+    "originStationItalianName": "출발역 이탈리아어 정식명 (ViaggiaTreno 검색용)",
+    "destinationStationName": "도착역 이름 (한국어 표기)",
+    "scheduledDeparture": "예정 출발시각 (HH:mm, 현지시간)",
+    "scheduledArrival": "예정 도착시각 (HH:mm, 현지시간)",
+    "scheduledPlatform": "예약 확인서에 적힌 예정 플랫폼 (모르면 null)",
+    "seatClass": "좌석 등급",
+    "passengers": "탑승 인원",
+    "ticketCode": "Italo 티켓 코드(예약 확인서 상단 QR 옆 코드)",
+    "bookingRef": "예약 참고사항 (메모용)"
+  },
+  "segments": [
+    {
+      "id": "rome-venice-1202",
+      "operator": "italo",
+      "trainNumber": "8914",
+      "date": "2026-12-02",
+      "originStationName": "로마 테르미니",
+      "originStationItalianName": "ROMA TERMINI",
+      "destinationStationName": "베네치아 산타루치아",
+      "destinationStationItalianName": "VENEZIA SANTA LUCIA",
+      "scheduledDeparture": "11:55",
+      "scheduledArrival": "15:55",
+      "scheduledPlatform": null,
+      "seatClass": "Prima Business",
+      "passengers": 2,
+      "ticketCode": null,
+      "bookingRef": "Italo 예매 완료 (2026-12-02, 신혼여행 1구간)"
+    },
+    {
+      "id": "venice-florence-1204",
+      "operator": "italo",
+      "trainNumber": "8911",
+      "date": "2026-12-04",
+      "originStationName": "베네치아 산타루치아",
+      "originStationItalianName": "VENEZIA SANTA LUCIA",
+      "destinationStationName": "피렌체 산타마리아노벨라",
+      "destinationStationItalianName": "FIRENZE SANTA MARIA NOVELLA",
+      "scheduledDeparture": "11:05",
+      "scheduledArrival": "13:20",
+      "scheduledPlatform": null,
+      "seatClass": "Prima Business",
+      "passengers": 2,
+      "ticketCode": "NKLDMX",
+      "bookingRef": "Italo 예매 완료 (REC. N. 120841119, 2026-12-04, 신혼여행 2구간)"
+    },
+    {
+      "id": "florence-rome-1206",
+      "operator": "italo",
+      "trainNumber": "8907",
+      "date": "2026-12-06",
+      "originStationName": "피렌체 산타마리아노벨라",
+      "originStationItalianName": "FIRENZE SANTA MARIA NOVELLA",
+      "destinationStationName": "로마 테르미니",
+      "destinationStationItalianName": "ROMA TERMINI",
+      "scheduledDeparture": "11:28",
+      "scheduledArrival": "13:05",
+      "scheduledPlatform": null,
+      "seatClass": "Prima Business",
+      "passengers": 2,
+      "ticketCode": "IEIN4J",
+      "bookingRef": "Italo 예매 완료 (REC. N. 120841668, 2026-12-06, 신혼여행 3구간)"
+    }
+  ]
+}

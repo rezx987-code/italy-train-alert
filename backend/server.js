@@ -1,0 +1,106 @@
+require("dotenv").config();
+const path = require("path");
+const express = require("express");
+const cors = require("cors");
+const cron = require("node-cron");
+
+const push = require("./services/push");
+const strikeWatcher = require("./services/strikeWatcher");
+const trainWatcher = require("./services/trainWatcher");
+const { getState, saveState, getTrips } = require("./services/store");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, "..", "frontend")));
+
+const vapidReady = push.configure();
+
+// ---- API ----
+
+app.get("/api/vapid-public-key", (req, res) => {
+  res.json({ key: process.env.VAPID_PUBLIC_KEY || null, ready: vapidReady });
+});
+
+app.get("/api/trips", (req, res) => {
+  res.json({ segments: getTrips() });
+});
+
+app.post("/api/subscribe", async (req, res) => {
+  try {
+    const subscription = req.body;
+    if (!subscription || !subscription.endpoint) {
+      return res.status(400).json({ error: "유효하지 않은 구독 정보입니다." });
+    }
+    const result = await push.addSubscription(subscription);
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "구독 저장 실패" });
+  }
+});
+
+app.post("/api/unsubscribe", async (req, res) => {
+  try {
+    const { endpoint } = req.body || {};
+    if (endpoint) await push.removeSubscription(endpoint);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: "구독 해제 실패" });
+  }
+});
+
+app.get("/api/strikes", (req, res) => {
+  const state = getState();
+  res.json({
+    lastCheckedAt: state.lastStrikeCheckAt || null,
+    relevant: state.cachedRelevantStrikes || [],
+  });
+});
+
+app.get("/api/status", (req, res) => {
+  const state = getState();
+  res.json({
+    lastTrainStatus: state.lastTrainStatus || {},
+    subscriberCount: (state.subscriptions || []).length,
+    today: trainWatcher.todayInItaly(),
+  });
+});
+
+// 배포 직후 동작 확인 및 수동 재확인용 (버튼 등에서 호출 가능)
+app.post("/api/check-now", async (req, res) => {
+  const [strikeResult, trainResult] = await Promise.allSettled([strikeWatcher.check(), trainWatcher.check()]);
+  res.json({
+    strike: strikeResult.status === "fulfilled" ? strikeResult.value : { error: String(strikeResult.reason) },
+    train: trainResult.status === "fulfilled" ? trainResult.value : { error: String(trainResult.reason) },
+  });
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({ ok: true, vapidReady, time: new Date().toISOString() });
+});
+
+// ---- 정기 스케줄 ----
+
+const strikeCron = process.env.STRIKE_CHECK_CRON || "0 */6 * * *";
+const trainCron = process.env.TRAIN_CHECK_CRON || "*/5 * * * *";
+
+cron.schedule(strikeCron, () => {
+  strikeWatcher.check().catch((err) => console.error("[cron:strike]", err.message));
+});
+
+cron.schedule(trainCron, () => {
+  trainWatcher.check().catch((err) => console.error("[cron:train]", err.message));
+});
+
+// 서버 시작 시 1회 즉시 확인 (배포 확인용)
+strikeWatcher.check().catch((err) => console.error("[startup:strike]", err.message));
+trainWatcher.check().catch((err) => console.error("[startup:train]", err.message));
+
+app.listen(PORT, () => {
+  console.log(`이탈리아 기차 알리미 서버 실행 중 : http://localhost:${PORT}`);
+  console.log(`파업 확인 주기: ${strikeCron} / 열차상태 확인 주기: ${trainCron}`);
+  if (!vapidReady) console.warn("⚠️  VAPID 키 미설정 — 푸시 알림이 동작하지 않습니다. .env 파일을 확인하세요.");
+});
