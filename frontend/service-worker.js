@@ -1,7 +1,9 @@
 // 이탈리아 기차 알리미 — 서비스워커
 // 역할: (1) 백그라운드 푸시 알림 수신·표시, (2) 앱 셸 캐싱(오프라인 기본 지원)
 
-const CACHE_NAME = "train-alert-shell-v1";
+// 버전 번호를 올릴 때마다 브라우저가 "새 서비스워커"로 인식해서
+// 예전 화면이 캐시에 남아 업데이트가 안 보이는 문제를 방지합니다.
+const CACHE_NAME = "train-alert-shell-v2";
 const SHELL_FILES = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
@@ -23,8 +25,18 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   // API 요청은 항상 네트워크 우선 (실시간성이 중요하므로 캐시하지 않음)
   if (event.request.url.includes("/api/")) return;
+
+  // 앱 화면(HTML/JS/CSS)은 "네트워크 우선"으로 바꿔서, 앞으로 코드를 업데이트했을 때
+  // 캐시된 예전 화면 때문에 새 기능이 안 보이는 문제가 재발하지 않도록 합니다.
+  // 네트워크 요청이 실패할 때(오프라인 등)만 캐시로 대체합니다.
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 
