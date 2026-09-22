@@ -78,6 +78,22 @@ app.post("/api/check-now", async (req, res) => {
   });
 });
 
+// 알림이 실제로 폰까지 도착하는지 즉시 확인해보는 테스트용 엔드포인트
+app.post("/api/test-notification", async (req, res) => {
+  try {
+    await push.notifyAll({
+      title: "✅ 테스트 알림",
+      body: "이 알림이 보이면 푸시 설정이 정상적으로 완료된 것입니다.",
+      tag: "test-notification",
+      url: "/",
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "테스트 알림 발송 실패" });
+  }
+});
+
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, vapidReady, time: new Date().toISOString() });
 });

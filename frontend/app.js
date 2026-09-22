@@ -197,6 +197,19 @@ async function init() {
   updateNotifyUI();
 
   $("#notify-btn").addEventListener("click", () => handleNotifyClick(registration));
+  $("#test-notify-btn").addEventListener("click", async () => {
+    const btn = $("#test-notify-btn");
+    btn.disabled = true;
+    btn.textContent = "보내는 중...";
+    try {
+      await api("/api/test-notification", { method: "POST" });
+      alert("테스트 알림을 발송했습니다. 몇 초 안에 폰으로 알림이 도착하는지 확인해주세요. (화면이 꺼져 있거나 앱을 완전히 닫아둔 상태에서 확인하는 것이 가장 정확합니다)");
+    } catch (err) {
+      alert("테스트 알림 발송에 실패했습니다: " + err.message);
+    }
+    btn.disabled = false;
+    btn.textContent = "🔔 테스트 알림 보내보기";
+  });
   $("#refresh-btn").addEventListener("click", async () => {
     const btn = $("#refresh-btn");
     btn.disabled = true;
