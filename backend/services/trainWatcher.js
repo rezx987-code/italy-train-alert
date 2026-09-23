@@ -108,7 +108,7 @@ async function check() {
     return { skipped: true, reason: "오늘은 예정된 여행 구간이 없습니다." };
   }
 
-  const state = getState();
+  const state = await getState();
   state.lastTrainStatus = state.lastTrainStatus || {};
 
   for (const segment of trips) {
@@ -169,7 +169,7 @@ async function check() {
     };
   }
 
-  saveState(state);
+  await saveState(state);
   return { checked: trips.map((t) => t.id) };
 }
 

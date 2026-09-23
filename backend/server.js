@@ -7,7 +7,8 @@ const cron = require("node-cron");
 const push = require("./services/push");
 const strikeWatcher = require("./services/strikeWatcher");
 const trainWatcher = require("./services/trainWatcher");
-const { getState, saveState, getTrips } = require("./services/store");
+const store = require("./services/store");
+const { getState, saveState, getTrips } = store;
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,20 +53,21 @@ app.post("/api/unsubscribe", async (req, res) => {
   }
 });
 
-app.get("/api/strikes", (req, res) => {
-  const state = getState();
+app.get("/api/strikes", async (req, res) => {
+  const state = await getState();
   res.json({
     lastCheckedAt: state.lastStrikeCheckAt || null,
     relevant: state.cachedRelevantStrikes || [],
   });
 });
 
-app.get("/api/status", (req, res) => {
-  const state = getState();
+app.get("/api/status", async (req, res) => {
+  const state = await getState();
   res.json({
     lastTrainStatus: state.lastTrainStatus || {},
     subscriberCount: (state.subscriptions || []).length,
     today: trainWatcher.todayInItaly(),
+    persistentStorage: store.usingPersistentStorage,
   });
 });
 
@@ -95,7 +97,16 @@ app.post("/api/test-notification", async (req, res) => {
 });
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, vapidReady, time: new Date().toISOString() });
+  res.json({
+    ok: true,
+    vapidReady,
+    persistentStorage: store.usingPersistentStorage,
+    persistentStorageBackend: store.usingFirebase ? "firebase" : store.usingUpstash ? "upstash" : "local-file",
+    persistentStorageNote: store.usingPersistentStorage
+      ? `${store.usingFirebase ? "Firebase" : "Upstash"}에 저장 중 — 재시작/재배포해도 구독 정보가 유지됩니다.`
+      : "⚠️ 로컬 파일에만 저장 중 — Render 무료 플랜에서는 재시작/재배포 시 구독 정보가 사라집니다. README의 영구 저장소 설정을 확인하세요.",
+    time: new Date().toISOString(),
+  });
 });
 
 // ---- 정기 스케줄 ----

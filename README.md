@@ -9,7 +9,7 @@
 | PM / 데이터 조사 | 데이터 소스 타당성 검토 | 이탈리아 교통부(MIT) 공식 파업 RSS, ViaggiaTreno 비공식 실시간 데이터 확인 |
 | 백엔드 | `backend/` | Express 서버, 파업·열차상태 감시 크론, 웹푸시 발송 |
 | 프론트엔드 | `frontend/` | 한국어 PWA (홈 화면 설치 가능), 알림 구독, 일정/파업/실시간 허브 UI |
-| 배포 | 본 문서 4장 | Render.com 무료 호스팅 배포 가이드 |
+| 배포 | 본 문서 5장 | Render.com 무료 호스팅 배포 가이드 |
 
 ## 2. 폴더 구조
 
@@ -21,10 +21,10 @@ italy-train-alert/
 │   │   ├── strikeWatcher.js   # MIT 공식 파업 RSS 감시
 │   │   ├── trainWatcher.js    # ViaggiaTreno 비공식 실시간 지연/플랫폼 조회
 │   │   ├── push.js            # 웹푸시 발송
-│   │   └── store.js           # 파일 기반 저장소
+│   │   └── store.js           # 저장소 (Upstash 우선, 없으면 로컬 파일)
 │   ├── data/
 │   │   ├── trips.json         # ★ 여행 일정 (여기에 구간 추가/수정)
-│   │   └── state.json         # 런타임 상태 (구독자, 마지막 확인 결과)
+│   │   └── state.json         # 로컬 개발용 런타임 상태 (Render 배포 시 미사용 권장)
 │   └── .env.example           # 환경변수 예시 (복사해서 .env로 사용)
 └── frontend/
     ├── index.html / app.js / style.css
@@ -50,38 +50,69 @@ italy-train-alert/
 
 ### 🔔 푸시 알림 방식
 - Web Push(VAPID) 표준을 사용하며, **Android Chrome에서 안정적으로 동작**합니다 (Scott님 기기 기준 확인됨).
-- 앱을 완전히 종료해도 서버가 살아있는 한 알림이 옵니다. 다만 서버가 24시간 켜져 있어야 하므로 아래 4장의 배포가 필요합니다.
+- 앱을 완전히 종료해도 서버가 살아있는 한 알림이 옵니다. 다만 서버가 24시간 켜져 있어야 하므로 아래 5장의 배포가 필요합니다.
 
-## 4. 배포 가이드 (Render.com 무료 호스팅, 예상 소요 15~20분)
+## 4. 영구 저장소 설정 (⚠️ 매우 중요 — 배포 전 필독)
 
-### 4-1. GitHub에 코드 올리기 (Git 명령어 몰라도 가능)
+**Render 무료 플랜은 서버가 재시작되거나 재배포될 때마다 로컬 파일에 저장된 내용을 전부 잃어버립니다** (Render 공식 문서 기준). 무료 플랜은 15분간 요청이 없으면 자동으로 재시작되기 때문에, 알림 구독 정보를 로컬 파일에만 저장하면 몇 분~몇십 분 뒤 조용히 사라질 수 있습니다. (실제로 이 문제 때문에 테스트 알림이 오지 않는 현상이 있었습니다.)
+
+이를 해결하기 위해 별도의 무료 저장소를 하나 더 연결해야 합니다. 비용은 들지 않습니다. **구글(Firebase) 계정 기반이라 더 친숙하고 신뢰할 수 있는 방법(방법 A)을 추천드립니다.**
+
+### 방법 A: Firebase (Google) — 추천
+
+1. https://console.firebase.google.com 접속 → 이미 쓰시는 Google 계정(rezx987@gmail.com)으로 로그인
+2. "프로젝트 추가" → 이름은 아무거나 입력(예: `italy-train-alert`) → 애널리틱스는 꺼도 무방 → "프로젝트 만들기"
+3. 왼쪽 메뉴에서 "빌드" → "Firestore Database" → "데이터베이스 만들기" → 위치는 유럽(예: `eur3`) 선택 → "테스트 모드에서 시작" 선택 → 완료
+4. 좌측 상단 톱니바퀴 아이콘 → "프로젝트 설정" → 상단 탭에서 "서비스 계정" 클릭
+5. "새 비공개 키 생성" 클릭 → JSON 파일이 다운로드됨
+6. 다운로드된 JSON 파일을 **메모장으로 열어서, 내용 전체를 한 줄로 복사**해둡니다 (파일 전체 선택 → 복사)
+
+### 방법 B: Upstash (Redis) — Firebase 대신 쓰고 싶으실 때만
+
+1. https://upstash.com 접속 → "Sign Up" (GitHub 계정으로 바로 가입 가능)
+2. 로그인 후 "Create Database" 클릭
+3. 이름은 아무거나 입력(예: `italy-train-alert`), Type은 **Regional**, Region은 아무 유럽 지역(예: `eu-west-1`) 선택 → "Create"
+4. 생성된 데이터베이스 상세 화면에서 **"REST API"** 탭(또는 섹션) 클릭
+5. 거기 보이는 두 값을 복사해둡니다: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`
+
+### 4-공통. Render 환경변수에 추가
+Render 대시보드 → 서비스 선택 → "Environment" 메뉴 → 아래 중 **선택한 방법에 해당하는 값만** 추가:
+- 방법 A(Firebase)를 선택했다면: `FIREBASE_SERVICE_ACCOUNT_JSON` = (5-6단계에서 복사한 JSON 전체 내용)
+- 방법 B(Upstash)를 선택했다면: `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` = (복사한 값)
+
+저장하면 Render가 자동으로 재배포합니다. 재배포 후 `https://(내 주소)/api/health` 에 접속했을 때 `"persistentStorage": true` 라고 나오면 정상 연결된 것입니다. (`false`면 아직 연결이 안 된 것이니 값이 정확히 들어갔는지 다시 확인해주세요. `persistentStorageBackend` 항목에 `firebase` 또는 `upstash`가 표시됩니다.)
+
+## 5. 배포 가이드 (Render.com 무료 호스팅, 예상 소요 15~20분)
+
+### 5-1. GitHub에 코드 올리기 (Git 명령어 몰라도 가능)
 1. https://github.com 에서 계정 생성 (이미 있으면 생략)
 2. 우측 상단 "+" → "New repository" → 이름 입력(예: `italy-train-alert`) → Create
 3. 생성된 저장소 페이지에서 "uploading an existing file" 클릭
 4. 이 프로젝트 폴더 전체(단, `backend/node_modules` 폴더는 제외)를 드래그 앤 드롭으로 업로드 → Commit changes
 
-### 4-2. Render에서 배포
+### 5-2. Render에서 배포
 1. https://render.com 접속 → GitHub 계정으로 가입/로그인
-2. "New +" → "Web Service" 선택 → 방금 만든 저장소 연결
+2. "+ New" → "Web Service" 선택 → 방금 만든 저장소 연결 (처음이면 GitHub 앱 설치/승인 화면이 먼저 나올 수 있습니다)
 3. 설정값 입력:
    - **Root Directory**: `backend`
    - **Build Command**: `npm install`
    - **Start Command**: `npm start`
    - **Instance Type**: Free
 4. "Environment Variables"에서 `.env.example` 파일 내용을 그대로 하나씩 추가
-   (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, PORT는 비워두면 Render가 자동 지정)
-5. "Create Web Service" 클릭 → 2~3분 후 `https://(이름).onrender.com` 주소로 접속 가능
+   (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, 그리고 4장에서 선택한 방법의 값(FIREBASE_SERVICE_ACCOUNT_JSON 또는 UPSTASH 2개) — PORT는 비워두면 Render가 자동 지정)
+5. "Deploy" 클릭 → 2~3분 후 `https://(이름).onrender.com` 주소로 접속 가능
 
-### 4-3. 배포 확인
+### 5-3. 배포 확인
 - 브라우저(안드로이드 Chrome 권장)로 배포된 주소 접속
+- `/api/health` 접속해서 `"persistentStorage": true` 확인 (4장 참고)
 - "알림 켜기" 버튼 클릭 → 권한 허용
+- "🔔 테스트 알림 보내보기" 버튼으로 실제 알림이 폰까지 오는지 확인
 - 화면 우측 상단 메뉴 → "홈 화면에 추가" → 앱처럼 아이콘 생성
-- "지금 새로고침" 버튼으로 즉시 파업/열차상태 확인 테스트
 
 ### ⚠️ 무료 플랜 관련 중요 안내
-Render 무료 플랜은 15분간 요청이 없으면 서버가 휴면 상태로 전환되고, 다음 요청 시 재기동에 수십 초가 걸릴 수 있습니다. 크론(정기 확인)은 서버가 깨어 있을 때만 실행되므로, **여행 당일만큼은 유료 플랜(월 약 7달러)으로 잠시 전환하거나, 외부 무료 핑 서비스(예: UptimeRobot)로 5분마다 서버를 깨워두는 것을 권장**합니다. 출발 며칠 전 미리 "지금 새로고침"과 실제 알림 수신을 꼭 테스트해보세요.
+Render 무료 플랜은 15분간 요청이 없으면 서버가 휴면 상태로 전환되고, 다음 요청 시 재기동에 수십 초가 걸릴 수 있습니다. 크론(정기 확인)은 서버가 깨어 있을 때만 실행되므로, **여행 당일만큼은 유료 플랜(월 약 7달러)으로 잠시 전환하거나, 외부 무료 핑 서비스(예: UptimeRobot)로 5분마다 서버를 깨워두는 것을 권장**합니다. (유료 전환은 반드시 사전에 여쭤보고 진행하겠습니다.) 출발 며칠 전 미리 "지금 새로고침"과 실제 알림 수신을 꼭 테스트해보세요.
 
-## 5. 여행 일정 추가/수정하기
+## 6. 여행 일정 추가/수정하기
 
 `backend/data/trips.json` 파일을 열어 `segments` 배열에 항목을 추가하면 됩니다. 각 필드 설명은 파일 안의 `_필드설명`을 참고하세요. 수정 후에는 Render에서 재배포(파일을 GitHub에 다시 커밋)하면 반영됩니다.
 
@@ -95,7 +126,7 @@ Render 무료 플랜은 15분간 요청이 없으면 서버가 휴면 상태로 
 
 앞으로 일정이 추가/변경되면 알려주시면 같은 형식으로 반영해드리겠습니다.
 
-## 6. 로컬에서 먼저 테스트하기 (선택)
+## 7. 로컬에서 먼저 테스트하기 (선택)
 
 ```bash
 cd backend
@@ -105,7 +136,9 @@ npm start
 # 브라우저에서 http://localhost:3000 접속
 ```
 
-## 7. 알려진 한계 및 향후 개선 아이디어 (상용화 로드맵)
+Upstash 값을 `.env`에 채우지 않으면 로컬 파일로 자동 전환되어 테스트에는 문제없습니다 (경고 로그만 출력됩니다).
+
+## 8. 알려진 한계 및 향후 개선 아이디어 (상용화 로드맵)
 
 - 실시간 열차 데이터는 비공식 소스 의존 → 향후 Italo/Trenitalia와 정식 제휴 또는 유료 데이터 API 연동 검토
 - 현재는 1인(Scott님) 전용 설정 파일 기반 → 다수 이용자 지원을 위해서는 로그인/예약 연동 기능 필요

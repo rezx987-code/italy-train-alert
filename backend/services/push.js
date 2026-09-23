@@ -15,25 +15,25 @@ function configure() {
 }
 
 async function addSubscription(subscription) {
-  const state = getState();
+  const state = await getState();
   const exists = state.subscriptions.some((s) => s.endpoint === subscription.endpoint);
   if (!exists) {
     state.subscriptions.push(subscription);
-    saveState(state);
+    await saveState(state);
   }
   return { total: state.subscriptions.length };
 }
 
 async function removeSubscription(endpoint) {
-  const state = getState();
+  const state = await getState();
   state.subscriptions = state.subscriptions.filter((s) => s.endpoint !== endpoint);
-  saveState(state);
+  await saveState(state);
 }
 
 // title/body/data(payload)를 모든 구독자에게 발송.
 // 만료된 구독(410/404)은 자동으로 정리합니다.
 async function notifyAll({ title, body, tag, url }) {
-  const state = getState();
+  const state = await getState();
   if (state.subscriptions.length === 0) {
     console.log("[push] 구독자가 없어 알림을 보내지 않습니다:", title);
     return;
@@ -63,7 +63,7 @@ async function notifyAll({ title, body, tag, url }) {
     }
   }
   state.subscriptions = survivors;
-  saveState(state);
+  await saveState(state);
   console.log(`[push] "${title}" 알림을 ${survivors.length}명에게 발송 시도했습니다.`);
 }
 

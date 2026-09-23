@@ -130,7 +130,7 @@ async function check() {
   }
 
   // 새로 발견된 파업만 알림 발송 (이미 알린 건 중복 발송 방지)
-  const state = getState();
+  const state = await getState();
   const seen = new Set(state.seenStrikeIds || []);
   const fresh = relevant.filter(({ strike }) => !seen.has(strike.guid));
 
@@ -157,7 +157,7 @@ async function check() {
     ...r.strike,
   }));
   state.lastStrikeCheckAt = new Date().toISOString();
-  saveState(state);
+  await saveState(state);
 
   return { relevant, freshCount: fresh.length };
 }

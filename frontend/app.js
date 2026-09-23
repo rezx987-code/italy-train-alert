@@ -237,8 +237,20 @@ async function loadData() {
     renderTrips(segments);
     renderToday(segments, statusData);
     renderStrikes(strikeData);
+    renderStorageStatus(statusData);
   } catch (err) {
     console.error("데이터 로드 실패:", err);
+  }
+}
+
+function renderStorageStatus(statusData) {
+  const el = $("#storage-status");
+  if (!el) return;
+  if (statusData.persistentStorage) {
+    el.textContent = "✅ 알림 구독 정보가 영구 저장소에 안전하게 보관되고 있습니다.";
+  } else {
+    el.textContent =
+      "⚠️ 영구 저장소가 설정되지 않았습니다. 서버가 재시작되면 알림 구독이 초기화될 수 있습니다. (README 4장 참고)";
   }
 }
 
