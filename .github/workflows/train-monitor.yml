@@ -1,0 +1,58 @@
+# 이탈리아 기차 즉시 알림 감시기 — 5분마다 실행 (공개 저장소는 무료)
+# 필요한 설정: 저장소 Settings → Secrets and variables → Actions → NTFY_TOPIC (휴대폰 ntfy 채널 이름)
+# 감시 대상: backend/data/trips.json 의 segments / advisories
+# 상태(중복 알림 방지)는 monitor-state 브랜치의 state.json 에 저장합니다.
+name: Train monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: train-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Load state
+        run: |
+          git config user.name "train-monitor"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin monitor-state >/dev/null; then
+            git fetch -q --depth=1 origin monitor-state
+            git worktree add -q --detach state-wt FETCH_HEAD
+          else
+            git worktree add -q --detach state-wt
+            (cd state-wt && git checkout -q --orphan monitor-state && git rm -rqf .)
+          fi
+
+      - name: Check trains
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          STATE_FILE: ${{ github.workspace }}/state-wt/state.json
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then echo "::warning::NTFY_TOPIC secret이 없어 알림을 보내지 않습니다."; fi
+          node monitor/monitor.mjs
+
+      - name: Save state
+        if: always()
+        run: |
+          cd state-wt
+          [ -f state.json ] || exit 0
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "monitor state $(date -u +%FT%TZ)"
+          git push -q origin HEAD:refs/heads/monitor-state

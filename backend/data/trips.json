@@ -14,7 +14,8 @@
     "seatClass": "좌석 등급",
     "passengers": "탑승 인원",
     "ticketCode": "Italo 티켓 코드(예약 확인서 상단 QR 옆 코드)",
-    "bookingRef": "예약 참고사항 (메모용)"
+    "bookingRef": "예약 참고사항 (메모용)",
+    "originItaloCode": "Italo 실시간 조회용 출발역 코드 (예: RMT 로마 테르미니, VSL 베네치아 S.L., SMN 피렌체 S.M.N.)"
   },
   "segments": [
     {
@@ -32,7 +33,9 @@
       "seatClass": "Prima Business",
       "passengers": 2,
       "ticketCode": null,
-      "bookingRef": "Italo 예매 완료 (2026-12-02, 신혼여행 1구간)"
+      "bookingRef": "Italo 예매 완료 (2026-12-02, 신혼여행 1구간)",
+      "originItaloCode": "RMT",
+      "destinationItaloCode": "VSL"
     },
     {
       "id": "venice-florence-1204",
@@ -49,7 +52,9 @@
       "seatClass": "Prima Business",
       "passengers": 2,
       "ticketCode": "NKLDMX",
-      "bookingRef": "Italo 예매 완료 (REC. N. 120841119, 2026-12-04, 신혼여행 2구간)"
+      "bookingRef": "Italo 예매 완료 (REC. N. 120841119, 2026-12-04, 신혼여행 2구간)",
+      "originItaloCode": "VSL",
+      "destinationItaloCode": "SMN"
     },
     {
       "id": "florence-rome-1206",
@@ -66,7 +71,9 @@
       "seatClass": "Prima Business",
       "passengers": 2,
       "ticketCode": "IEIN4J",
-      "bookingRef": "Italo 예매 완료 (REC. N. 120841668, 2026-12-06, 신혼여행 3구간)"
+      "bookingRef": "Italo 예매 완료 (REC. N. 120841668, 2026-12-06, 신혼여행 3구간)",
+      "originItaloCode": "SMN",
+      "destinationItaloCode": "RMT"
     }
   ],
   "_advisories설명": "공식 발표·언론으로 확인된 파업 공지. start/end는 이탈리아 현지시각(+01:00 등 오프셋 포함). 일정이 이 시간대에 걸리면 앱 상단 경고와 일정 카드 배지가 표시되고, 서버 시작 시 1회 푸시 알림이 발송됩니다.",
