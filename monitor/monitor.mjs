@@ -55,10 +55,8 @@ const shortDate = (date) => `${+date.slice(5, 7)}/${+date.slice(8, 10)}`;
 
 // ---------- 알림 ----------
 async function notify({ title, message, priority = "high", tags = "train", click }) {
-  if (DRY_RUN || !TOPIC) {
-    log(`[알림${DRY_RUN ? " DRY_RUN" : " 미발송: NTFY_TOPIC 없음"}] ${title} | ${message}`);
-    return true;
-  }
+  if (DRY_RUN) { log(`[알림 DRY_RUN] ${title} | ${message}`); return true; }
+  if (!TOPIC) { log(`[알림 미발송: NTFY_TOPIC 없음 — 다음 실행에서 재시도] ${title}`); return false; }
   // JSON 발송: 한글 제목을 헤더 인코딩 없이 보낼 수 있습니다.
   const body = JSON.stringify({
     topic: TOPIC,
