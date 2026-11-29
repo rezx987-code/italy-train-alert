@@ -135,3 +135,25 @@ main { max-width: 560px; margin: -14px auto 0; padding: 0 14px; }
   background: #f7f9fc; border-radius: 10px; padding: 12px;
 }
 .today-status .delay-num { font-size: 22px; font-weight: 800; color: var(--navy-2); }
+
+/* 확인된 파업 공지 */
+.advisories { margin-bottom: 14px; }
+.advisory {
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.advisory-head { font-size: 16px; font-weight: 800; color: var(--danger); }
+.advisory-window { font-weight: 700; margin-top: 4px; }
+.advisory-hit { background: #fff; border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.advisory-text { margin: 8px 0; }
+.advisory-guarantee { background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 10px 12px; }
+.advisory-actions { padding-left: 20px; margin: 10px 0; }
+.advisory-actions li { margin: 3px 0; }
+.advisory-links { display: flex; flex-direction: column; gap: 6px; }
+.advisory-links a { display: block; background: var(--danger); color: #fff; text-decoration: none; font-weight: 700; border-radius: 10px; padding: 10px 12px; text-align: center; }
+.advisory-updated { color: var(--muted); font-size: 12px; margin-top: 8px; }

@@ -68,5 +68,41 @@
       "ticketCode": "IEIN4J",
       "bookingRef": "Italo 예매 완료 (REC. N. 120841668, 2026-12-06, 신혼여행 3구간)"
     }
+  ],
+  "_advisories설명": "공식 발표·언론으로 확인된 파업 공지. start/end는 이탈리아 현지시각(+01:00 등 오프셋 포함). 일정이 이 시간대에 걸리면 앱 상단 경고와 일정 카드 배지가 표시되고, 서버 시작 시 1회 푸시 알림이 발송됩니다.",
+  "advisories": [
+    {
+      "id": "strike-2026-12-03-04",
+      "title": "12/4(금) 전국 총파업 — 철도 24시간 운행 중단",
+      "start": "2026-12-03T21:00:00+01:00",
+      "end": "2026-12-04T21:00:00+01:00",
+      "operators": [
+        "italo",
+        "trenitalia"
+      ],
+      "summary": "12/3(목) 21:00부터 12/4(금) 21:00까지(현지시각) 철도 전국 파업입니다. Trenitalia와 함께 Italo도 대상으로 보도되었습니다.",
+      "guaranteedStatus": "Italo 보장편(treni garantiti) 목록 미발표 (2026-11-29 기준). Italo는 통상 파업 최소 48시간 전 italotreno.com 홈페이지에 '보장편 목록(lista treni garantiti)' PDF를 게시합니다. 06~09시·18~21시 보장 시간대는 지역열차에만 해당하며, Italo 고속열차는 개별 열차 목록으로만 보장됩니다.",
+      "actions": [
+        "Italo 고객센터(해외: +39 06 07 08)에 열차 운행 여부와 무료 변경·환불 가능 여부 문의",
+        "대안 확보: 12/3(목) 낮 시간대(파업 전) 또는 12/4 21시 이후 열차",
+        "12/1~12/2에 Italo 홈페이지 보장편 목록에서 열차번호 확인",
+        "당일 아침 Italo 앱·역 안내판으로 최종 확인"
+      ],
+      "links": [
+        {
+          "label": "Italo 홈페이지 (보장편 목록 PDF 게시 위치)",
+          "url": "https://www.italotreno.com/it"
+        },
+        {
+          "label": "Italo 고객센터 전화 +39 06 07 08",
+          "url": "tel:+39060708"
+        },
+        {
+          "label": "보도: Sky TG24 (11/25)",
+          "url": "https://tg24.sky.it/cronaca/2026/11/25/sciopero-4-dicembre-treni-mezzi"
+        }
+      ],
+      "updatedAt": "2026-11-29"
+    }
   ]
 }

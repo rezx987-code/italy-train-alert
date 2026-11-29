@@ -8,7 +8,8 @@ const push = require("./services/push");
 const strikeWatcher = require("./services/strikeWatcher");
 const trainWatcher = require("./services/trainWatcher");
 const store = require("./services/store");
-const { getState, saveState, getTrips } = store;
+const { getState, saveState, getTrips, getAdvisories } = store;
+const advisories = require("./services/advisories");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,7 +27,7 @@ app.get("/api/vapid-public-key", (req, res) => {
 });
 
 app.get("/api/trips", (req, res) => {
-  res.json({ segments: getTrips() });
+  res.json({ segments: getTrips(), advisories: getAdvisories() });
 });
 
 app.post("/api/subscribe", async (req, res) => {
@@ -116,6 +117,7 @@ const trainCron = process.env.TRAIN_CHECK_CRON || "*/5 * * * *";
 
 cron.schedule(strikeCron, () => {
   strikeWatcher.check().catch((err) => console.error("[cron:strike]", err.message));
+  advisories.notifyNew().catch((err) => console.error("[cron:advisory]", err.message));
 });
 
 cron.schedule(trainCron, () => {
@@ -125,6 +127,7 @@ cron.schedule(trainCron, () => {
 // 서버 시작 시 1회 즉시 확인 (배포 확인용)
 strikeWatcher.check().catch((err) => console.error("[startup:strike]", err.message));
 trainWatcher.check().catch((err) => console.error("[startup:train]", err.message));
+advisories.notifyNew().catch((err) => console.error("[startup:advisory]", err.message));
 
 app.listen(PORT, () => {
   console.log(`이탈리아 기차 알리미 서버 실행 중 : http://localhost:${PORT}`);

@@ -3,7 +3,7 @@
 
 // 버전 번호를 올릴 때마다 브라우저가 "새 서비스워커"로 인식해서
 // 예전 화면이 캐시에 남아 업데이트가 안 보이는 문제를 방지합니다.
-const CACHE_NAME = "train-alert-shell-v2";
+const CACHE_NAME = "train-alert-shell-v3";
 const SHELL_FILES = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

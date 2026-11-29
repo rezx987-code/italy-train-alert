@@ -136,4 +136,9 @@ function getTrips() {
   return Array.isArray(data.segments) ? data.segments : [];
 }
 
-module.exports = { getState, saveState, getTrips, usingUpstash, usingFirebase, usingPersistentStorage };
+function getAdvisories() {
+  const data = readJsonSync(TRIPS_PATH, { advisories: [] });
+  return Array.isArray(data.advisories) ? data.advisories : [];
+}
+
+module.exports = { getState, saveState, getTrips, getAdvisories, usingUpstash, usingFirebase, usingPersistentStorage };

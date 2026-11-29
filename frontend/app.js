@@ -87,6 +87,71 @@ async function handleNotifyClick(registration) {
   }
 }
 
+// ---- 확인된 파업 공지(advisories) ----
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const safeUrl = (u) => (/^(https:\/\/|tel:)/.test(u || "") ? u : "#");
+
+// 이탈리아 현지 날짜·시각 → 실제 시각
+function romeTime(date, hhmm) {
+  let offset = "+01:00";
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Rome", timeZoneName: "shortOffset" })
+      .formatToParts(new Date(`${date}T${hhmm}:00Z`))
+      .find((p) => p.type === "timeZoneName").value;
+    const m = name.match(/GMT([+-])(\d+)/);
+    if (m) offset = `${m[1]}${m[2].padStart(2, "0")}:00`;
+  } catch (e) {}
+  return new Date(`${date}T${hhmm}:00${offset}`);
+}
+
+function affectedSegments(adv, segments) {
+  const start = new Date(adv.start).getTime();
+  const end = new Date(adv.end).getTime();
+  const ops = adv.operators || [];
+  return segments.filter((s) => {
+    if (ops.length && !ops.includes(s.operator)) return false;
+    const dep = romeTime(s.date, s.scheduledDeparture).getTime();
+    const arr = romeTime(s.date, s.scheduledArrival || s.scheduledDeparture).getTime();
+    return dep < end && arr > start;
+  });
+}
+
+const fmtRome = (iso) =>
+  new Date(iso).toLocaleString("ko-KR", { timeZone: "Europe/Rome", month: "numeric", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false });
+
+function renderAdvisories(advisories, segments) {
+  const box = $("#advisories");
+  const now = Date.now();
+  const active = (advisories || [])
+    .filter((a) => new Date(a.end).getTime() > now)
+    .map((a) => ({ a, hit: affectedSegments(a, segments) }))
+    .filter((x) => x.hit.length);
+  if (!active.length) { box.hidden = true; box.innerHTML = ""; return new Map(); }
+
+  const bySegment = new Map();
+  box.innerHTML = active
+    .map(({ a, hit }) => {
+      hit.forEach((s) => bySegment.set(s.id, a));
+      return `
+      <div class="advisory">
+        <div class="advisory-head">🔴 ${esc(a.title)}</div>
+        <div class="advisory-window">파업 시간(현지): ${esc(fmtRome(a.start))} ~ ${esc(fmtRome(a.end))}</div>
+        <div class="advisory-hit">
+          <b>영향받는 내 일정</b>
+          ${hit.map((s) => `<div>· ${esc(s.date)} ${esc(s.originStationName)} → ${esc(s.destinationStationName)} (${s.operator === "italo" ? "Italo" : "Trenitalia"} ${esc(s.trainNumber)}편 ${esc(s.scheduledDeparture)})</div>`).join("")}
+        </div>
+        <p class="advisory-text">${esc(a.summary)}</p>
+        <div class="advisory-guarantee"><b>보장편 현황</b><br/>${esc(a.guaranteedStatus)}</div>
+        <ol class="advisory-actions">${(a.actions || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
+        <div class="advisory-links">${(a.links || []).map((l) => `<a href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>
+        <div class="advisory-updated">정보 기준일: ${esc(a.updatedAt || "-")}</div>
+      </div>`;
+    })
+    .join("");
+  box.hidden = false;
+  return bySegment;
+}
+
 // ---- 여행 일정 렌더링 ----
 function dDayLabel(dateStr) {
   const today = new Date();
@@ -98,7 +163,8 @@ function dDayLabel(dateStr) {
   return `종료됨 (D+${Math.abs(diff)})`;
 }
 
-function renderTrips(segments) {
+function renderTrips(segments, strikeBySegment) {
+  strikeBySegment = strikeBySegment || new Map();
   const list = $("#trips-list");
   if (!segments.length) {
     list.innerHTML = '<p class="muted">등록된 여행 일정이 없습니다.</p>';
@@ -118,6 +184,7 @@ function renderTrips(segments) {
         </div>
         <div class="trip-badges">
           <span class="badge">${dDayLabel(s.date)}</span>
+          ${strikeBySegment.has(s.id) ? '<span class="badge warn">⚠️ 파업 시간대 · 보장편 확인 필요</span>' : ""}
         </div>
       </div>`;
     })
@@ -229,12 +296,13 @@ async function init() {
 
 async function loadData() {
   try {
-    const [{ segments }, statusData, strikeData] = await Promise.all([
+    const [{ segments, advisories }, statusData, strikeData] = await Promise.all([
       api("/api/trips"),
       api("/api/status"),
       api("/api/strikes"),
     ]);
-    renderTrips(segments);
+    const strikeBySegment = renderAdvisories(advisories, segments);
+    renderTrips(segments, strikeBySegment);
     renderToday(segments, statusData);
     renderStrikes(strikeData);
     renderStorageStatus(statusData);
