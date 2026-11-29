@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>여행 환율계산기</title>
+  <meta name="description" content="현재 위치의 통화를 자동으로 반영하는 해외여행용 환율 계산기" />
+  <meta name="theme-color" content="#0E2A47" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="환율계산기" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="loc" id="locBtn" aria-label="현재 위치로 통화 다시 감지">
+        <span class="loc-pin">📍</span>
+        <span class="loc-text" id="locText">위치 확인 중…</span>
+      </button>
+      <button class="icon-btn" id="settingsBtn" aria-label="설정">⚙︎</button>
+    </header>
+
+    <section class="board">
+      <div class="row row-top">
+        <button class="cur" id="curTop" aria-label="위쪽 통화 변경">
+          <span class="flag" id="flagTop"></span>
+          <span class="cur-meta"><b id="codeTop">EUR</b><small id="nameTop">유로</small></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="amount-wrap">
+          <div class="expr" id="expr"></div>
+          <div class="amount" id="amountTop">0</div>
+        </div>
+      </div>
+
+      <button class="swap" id="swapBtn" aria-label="통화 위치 바꾸기">⇅</button>
+
+      <div class="row row-bottom">
+        <button class="cur" id="curBottom" aria-label="아래쪽 통화 변경">
+          <span class="flag" id="flagBottom"></span>
+          <span class="cur-meta"><b id="codeBottom">KRW</b><small id="nameBottom">대한민국 원</small></span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="amount-wrap">
+          <div class="fee-line" id="feeLine"></div>
+          <div class="amount result" id="amountBottom">0</div>
+        </div>
+      </div>
+
+      <div class="rate-line">
+        <span id="rateText">환율 불러오는 중…</span>
+        <span class="rate-meta" id="rateMeta"></span>
+      </div>
+    </section>
+
+    <section class="quick">
+      <div class="quick-head">빠른 환산표 <small>탭하면 입력됩니다</small></div>
+      <div class="quick-list" id="quickList"></div>
+    </section>
+
+    <section class="pad" id="pad">
+      <button data-k="C" class="fn">C</button>
+      <button data-k="back" class="fn">⌫</button>
+      <button data-k="%" class="fn">%</button>
+      <button data-k="/" class="op">÷</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="*" class="op">×</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="-" class="op">−</button>
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="+" class="op">+</button>
+      <button data-k="00">00</button><button data-k="0">0</button><button data-k=".">.</button>
+      <button data-k="=" class="eq">=</button>
+    </section>
+  </div>
+
+  <!-- 통화 선택 -->
+  <div class="sheet" id="pickerSheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel">
+      <div class="sheet-head">
+        <input id="pickerSearch" type="search" placeholder="국가·통화 검색 (예: 이탈리아, 엔, USD)" autocomplete="off" />
+        <button class="icon-btn" data-close aria-label="닫기">✕</button>
+      </div>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+
+  <!-- 설정 -->
+  <div class="sheet" id="settingsSheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel settings">
+      <div class="sheet-head"><h2>설정</h2><button class="icon-btn" data-close aria-label="닫기">✕</button></div>
+      <label class="set-row">
+        <span><b>위치 기반 자동 반영</b><small>다른 나라에 도착하면 현지 통화로 자동 전환</small></span>
+        <input type="checkbox" id="autoToggle" />
+      </label>
+      <div class="set-row">
+        <span><b>기준(자국) 통화</b><small id="homeLabel">대한민국 원 (KRW)</small></span>
+        <button class="chip" id="homeBtn">변경</button>
+      </div>
+      <div class="set-row">
+        <span><b>카드 수수료 반영</b><small>해외결제 수수료·환전 마진 예상치(%)</small></span>
+        <div class="fee-input"><input type="number" id="feeInput" inputmode="decimal" min="0" max="20" step="0.1" placeholder="0" /><span>%</span></div>
+      </div>
+      <div class="set-row">
+        <span><b>환율 새로고침</b><small id="sourceLabel">-</small></span>
+        <button class="chip" id="refreshBtn">지금 갱신</button>
+      </div>
+      <p class="note">환율은 무료 공개 API(ExchangeRate-API 등)의 기준 환율로, 은행 환전·카드 결제 시 적용 환율과 차이가 있을 수 있습니다. 한 번 받은 환율은 기기에 저장되어 인터넷 없이도 계산됩니다.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
