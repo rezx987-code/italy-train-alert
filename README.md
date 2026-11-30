@@ -147,7 +147,7 @@ Upstash 값을 `.env`에 채우지 않으면 로컬 파일로 자동 전환되�
 
 ## 9. 즉시 알림 감시기 (GitHub Actions + ntfy)
 
-Render 무료 서버는 휴면에 들어가면 감시가 멈추기 때문에, 서버와 별개로 GitHub Actions에서 5분마다 도는 감시기(`monitor/monitor.mjs`, `.github/workflows/train-monitor.yml`)를 둡니다. 알림은 휴대폰 ntfy 앱으로 옵니다.
+Render 무료 서버는 휴면에 들어가면 감시가 멈추기 때문에, 서버와 별개로 GitHub Actions에서 도는 감시기(`monitor/monitor.mjs`, `.github/workflows/train-monitor.yml`)를 둡니다. 한 번 시작되면 4분마다 반복 점검하고 약 6시간마다 스스로 재실행해, 남은 여행 일정이 끝날 때까지(`monitor/active.mjs`) 끊김 없이 감시합니다. 알림은 휴대폰 ntfy 앱으로 옵니다.
 
 | 감시 항목 | 출처 | 알림 조건 |
 |---|---|---|
@@ -158,7 +158,7 @@ Render 무료 서버는 휴면에 들어가면 감시가 멈추기 때문에, �
 
 - 당일 실시간 감시는 출발 3시간 전부터 도착 30분 후까지 진행됩니다. 보장편 감시는 `advisories`에 등록된 파업이 끝날 때까지 진행됩니다.
 - 설정: 저장소 Settings → Secrets and variables → Actions → `NTFY_TOPIC`(ntfy 채널 이름). 채널 이름은 공개 저장소에 적지 않습니다.
-- GitHub의 예약 실행은 부하에 따라 5~15분 늦어질 수 있습니다. 출발 당일에는 역 안내판도 함께 확인하세요.
+- GitHub 예약 실행(5분)은 수 시간씩 밀릴 수 있어, 감시가 끊겼을 때 다시 살리는 보조 수단으로만 씁니다. 출발 당일에는 역 안내판도 함께 확인하세요.
 - 중복 알림 방지용 상태는 `monitor-state` 브랜치에 저장됩니다.
 
 ---

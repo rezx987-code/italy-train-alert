@@ -1,16 +1,23 @@
-# 이탈리아 기차 즉시 알림 감시기 — 5분마다 실행 (공개 저장소는 무료)
-# 필요한 설정: 저장소 Settings → Secrets and variables → Actions → NTFY_TOPIC (휴대폰 ntfy 채널 이름)
-# 감시 대상: backend/data/trips.json 의 segments / advisories
-# 상태(중복 알림 방지)는 monitor-state 브랜치의 state.json 에 저장합니다.
+# 이탈리아 기차 즉시 알림 감시기
+# - 한 번 시작되면 4분마다 반복 점검하고, 약 5시간 50분 뒤 스스로 다시 실행해 감시를 이어갑니다.
+#   (GitHub 예약 실행은 수 시간씩 밀릴 수 있어, 예약은 끊겼을 때 다시 살리는 보조 수단으로만 사용)
+# - 남은 여행 구간·파업 공지가 없으면(monitor/active.mjs) 자동 종료합니다.
+# 필요한 설정: Settings → Secrets and variables → Actions → NTFY_TOPIC (휴대폰 ntfy 채널 이름)
 name: Train monitor
 
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      loop_minutes:
+        description: "반복 감시 시간(분)"
+        required: false
+        default: "350"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: train-monitor
@@ -19,7 +26,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +34,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check if monitoring is still needed
+        id: active
+        run: echo "active=$(node monitor/active.mjs)" >> "$GITHUB_OUTPUT"
+
       - name: Load state
+        if: steps.active.outputs.active == 'yes'
         run: |
           git config user.name "train-monitor"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -39,20 +51,38 @@ jobs:
             (cd state-wt && git checkout -q --orphan monitor-state && git rm -rqf .)
           fi
 
-      - name: Check trains
+      - name: Monitor loop (every 4 minutes)
+        if: steps.active.outputs.active == 'yes'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           STATE_FILE: ${{ github.workspace }}/state-wt/state.json
+          LOOP_MINUTES: ${{ github.event.inputs.loop_minutes || '350' }}
         run: |
           if [ -z "$NTFY_TOPIC" ]; then echo "::warning::NTFY_TOPIC secret이 없어 알림을 보내지 않습니다."; fi
-          node monitor/monitor.mjs
+          save_state() {
+            ( cd state-wt
+              [ -f state.json ] || exit 0
+              git add state.json
+              git diff --cached --quiet && exit 0
+              git commit -qm "monitor state $(date -u +%FT%TZ)"
+              git push -q origin HEAD:refs/heads/monitor-state || echo "::warning::state push 실패(다음 회차에 재시도)" )
+          }
+          end=$(( $(date +%s) + LOOP_MINUTES * 60 ))
+          while :; do
+            node monitor/monitor.mjs || echo "::warning::monitor 실행 오류(다음 회차에 재시도)"
+            save_state
+            [ "$(node monitor/active.mjs)" = "yes" ] || { echo "감시 대상 없음 — 종료"; break; }
+            [ $(( $(date +%s) + 240 )) -lt "$end" ] || break
+            sleep 240
+          done
 
-      - name: Save state
-        if: always()
+      - name: Continue monitoring (re-dispatch self)
+        if: always() && steps.active.outputs.active == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cd state-wt
-          [ -f state.json ] || exit 0
-          git add state.json
-          git diff --cached --quiet && exit 0
-          git commit -qm "monitor state $(date -u +%FT%TZ)"
-          git push -q origin HEAD:refs/heads/monitor-state
+          if [ "$(node monitor/active.mjs)" = "yes" ]; then
+            curl -sf -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/train-monitor.yml/dispatches" \
+              -d '{"ref":"${{ github.ref_name }}"}' && echo "다음 감시 회차 예약 완료"
+          fi
