@@ -110,6 +110,7 @@ function affectedSegments(adv, segments) {
   const ops = adv.operators || [];
   return segments.filter((s) => {
     if (ops.length && !ops.includes(s.operator)) return false;
+    if ((adv.guaranteedTrains || []).includes(String(s.trainNumber))) return false; // 보장편은 제외
     const dep = romeTime(s.date, s.scheduledDeparture).getTime();
     const arr = romeTime(s.date, s.scheduledArrival || s.scheduledDeparture).getTime();
     return dep < end && arr > start;
@@ -126,9 +127,14 @@ function renderAdvisories(advisories, segments) {
     .filter((a) => new Date(a.end).getTime() > now)
     .map((a) => ({ a, hit: affectedSegments(a, segments) }))
     .filter((x) => x.hit.length);
-  if (!active.length) { box.hidden = true; box.innerHTML = ""; return new Map(); }
-
   const bySegment = new Map();
+  (advisories || [])
+    .filter((a) => new Date(a.end).getTime() > now)
+    .forEach((a) => segments.forEach((s) => {
+      if ((a.guaranteedTrains || []).includes(String(s.trainNumber))) bySegment.set(s.id, { ...a, _guaranteed: true });
+    }));
+  if (!active.length) { box.hidden = true; box.innerHTML = ""; return bySegment; }
+
   box.innerHTML = active
     .map(({ a, hit }) => {
       hit.forEach((s) => bySegment.set(s.id, a));
@@ -184,7 +190,8 @@ function renderTrips(segments, strikeBySegment) {
         </div>
         <div class="trip-badges">
           <span class="badge">${dDayLabel(s.date)}</span>
-          ${strikeBySegment.has(s.id) ? '<span class="badge warn">⚠️ 파업 시간대 · 보장편 확인 필요</span>' : ""}
+          ${strikeBySegment.has(s.id) ? (strikeBySegment.get(s.id)._guaranteed ? '<span class="badge ok">✅ 파업 중 운행 보장편</span>' : '<span class="badge warn">⚠️ 파업 시간대 · 보장편 아님</span>') : ""}
+          ${s.bookingRef && /예비 예약/.test(s.bookingRef) ? '<span class="badge">예비 예약</span>' : ""}
         </div>
       </div>`;
     })

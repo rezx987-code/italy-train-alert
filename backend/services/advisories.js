@@ -24,6 +24,7 @@ function affectedSegments(advisory, segments) {
   const ops = advisory.operators || [];
   return segments.filter((s) => {
     if (ops.length && !ops.includes(s.operator)) return false;
+    if ((advisory.guaranteedTrains || []).includes(String(s.trainNumber))) return false; // 보장편은 제외
     const dep = romeTime(s.date, s.scheduledDeparture).getTime();
     const arr = romeTime(s.date, s.scheduledArrival || s.scheduledDeparture).getTime();
     return dep < end && arr > start; // 운행 시간이 파업 시간과 겹치면 영향

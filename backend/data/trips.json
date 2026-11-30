@@ -38,6 +38,25 @@
       "destinationItaloCode": "VSL"
     },
     {
+      "id": "venice-florence-1204-8905",
+      "operator": "italo",
+      "trainNumber": "8905",
+      "date": "2026-12-04",
+      "originStationName": "베네치아 산타루치아",
+      "originStationItalianName": "VENEZIA SANTA LUCIA",
+      "destinationStationName": "피렌체 산타마리아노벨라",
+      "destinationStationItalianName": "FIRENZE SANTA MARIA NOVELLA",
+      "scheduledDeparture": "08:05",
+      "scheduledArrival": "10:20",
+      "scheduledPlatform": null,
+      "seatClass": "Prima Business (Flex)",
+      "passengers": 2,
+      "ticketCode": null,
+      "bookingRef": "파업 대비 보장편 예비 예약 (2026-11-30, Flex: 취소 시 80% 환불). 8911편 운행이 확정되지 않으면 이 열차 탑승",
+      "originItaloCode": "VSL",
+      "destinationItaloCode": "SMN"
+    },
+    {
       "id": "venice-florence-1204",
       "operator": "italo",
       "trainNumber": "8911",
@@ -76,7 +95,7 @@
       "destinationItaloCode": "RMT"
     }
   ],
-  "_advisories설명": "공식 발표·언론으로 확인된 파업 공지. start/end는 이탈리아 현지시각(+01:00 등 오프셋 포함). 일정이 이 시간대에 걸리면 앱 상단 경고와 일정 카드 배지가 표시되고, 서버 시작 시 1회 푸시 알림이 발송됩니다.",
+  "_advisories설명": "공식 발표·언론으로 확인된 파업 공지. start/end는 이탈리아 현지시각(+01:00 등 오프셋 포함). 일정이 이 시간대에 걸리면 앱 상단 경고와 일정 카드 배지가 표시되고, 서버 시작 시 1회 푸시 알림이 발송됩니다. guaranteedTrains에 넣은 열차번호는 보장편으로 간주해 경고 대상에서 제외하고 '보장편' 배지를 표시합니다.",
   "advisories": [
     {
       "id": "strike-2026-12-03-04",
@@ -88,14 +107,18 @@
         "trenitalia"
       ],
       "summary": "12/3(목) 21:00부터 12/4(금) 21:00까지(현지시각) 철도 전국 파업입니다. Trenitalia와 함께 Italo도 대상으로 보도되었습니다.",
-      "guaranteedStatus": "Italo 보장편(treni garantiti) 목록 미발표 (2026-11-29 기준). Italo는 통상 파업 최소 48시간 전 italotreno.com 홈페이지에 '보장편 목록(lista treni garantiti)' PDF를 게시합니다. 06~09시·18~21시 보장 시간대는 지역열차에만 해당하며, Italo 고속열차는 개별 열차 목록으로만 보장됩니다.",
+      "guaranteedStatus": "Italo 공식 보장편 목록(11/29 발표) 확인 결과: 8911편(11:05)은 GARANTITO 표시 없음 → 보장편 아님(취소 가능). 대비책으로 보장편 8905편(08:05, GARANTITO)을 Flex 운임으로 예비 예약함(11/30).",
       "actions": [
-        "Italo 고객센터(해외: +39 06 07 08)에 열차 운행 여부와 무료 변경·환불 가능 여부 문의",
-        "대안 확보: 12/3(목) 낮 시간대(파업 전) 또는 12/4 21시 이후 열차",
-        "12/1~12/2에 Italo 홈페이지 보장편 목록에서 열차번호 확인",
-        "당일 아침 Italo 앱·역 안내판으로 최종 확인"
+        "12/4 아침: 8911편 정상 운행이 공지되지 않으면 8905편(08:05, 2호차) 탑승",
+        "8911편이 Italo에 의해 취소되면 8911편 티켓 전액 환불 신청 (EU 철도승객권리 규정)",
+        "8911편이 정상 운행으로 확정되면 8905편 취소 시 80% 환불(Flex)",
+        "Italo 고객센터(해외: +39 06 07 08)에 8911→8905 무료 변경 가능 여부 문의 권장"
       ],
       "links": [
+        {
+          "label": "Italo 보장편 목록 PDF (3~4 dicembre)",
+          "url": "https://www.italotreno.com/-/media/Images/content/pdf/sciopero/2026/11/lista_treni_garantiti_03122026.pdf"
+        },
         {
           "label": "Italo 홈페이지 (보장편 목록 PDF 게시 위치)",
           "url": "https://www.italotreno.com/it"
@@ -109,7 +132,10 @@
           "url": "https://tg24.sky.it/cronaca/2026/11/25/sciopero-4-dicembre-treni-mezzi"
         }
       ],
-      "updatedAt": "2026-11-29"
+      "updatedAt": "2026-11-30",
+      "guaranteedTrains": [
+        "8905"
+      ]
     }
   ]
 }
