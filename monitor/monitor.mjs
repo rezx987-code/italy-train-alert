@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const TRIPS = JSON.parse(fs.readFileSync(process.env.TRIPS_FILE || path.join(ROOT, "backend/data/trips.json"), "utf8"));
 const STATE_FILE = process.env.STATE_FILE || path.join(ROOT, "monitor-state/state.json");
 const TOPIC = process.env.NTFY_TOPIC || "";
+const NTFY_TOKEN = process.env.NTFY_TOKEN || ""; // ntfy 계정 토큰: 공용 IP 일일 한도(429) 회피
 const DRY_RUN = process.env.DRY_RUN === "1";
 const NOW = process.env.NOW_OVERRIDE ? new Date(process.env.NOW_OVERRIDE) : new Date();
 const UA = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
@@ -68,9 +69,10 @@ async function notify({ title, message, priority = "high", tags = "train", click
   });
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch("https://ntfy.sh/", { method: "POST", body, headers: { "Content-Type": "application/json" } });
+      const headers = { "Content-Type": "application/json", ...(NTFY_TOKEN ? { Authorization: `Bearer ${NTFY_TOKEN}` } : {}) };
+      const r = await fetch("https://ntfy.sh/", { method: "POST", body, headers });
       if (r.ok) return true;
-      log("ntfy 응답", r.status);
+      log("ntfy 응답", r.status, r.status === 429 ? "(일일 한도 초과: NTFY_TOKEN 등록 필요)" : "");
     } catch (e) { log("ntfy 오류", e.message); }
     await sleep(2000 * (i + 1));
   }
