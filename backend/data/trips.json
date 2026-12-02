@@ -107,14 +107,18 @@
         "trenitalia"
       ],
       "summary": "12/3(목) 21:00부터 12/4(금) 21:00까지(현지시각) 철도 전국 파업입니다. Trenitalia·Italo·Trenord 모두 대상이며, 12/1 기준 철회·변경 소식 없이 예정대로 진행됩니다(RFI 공지).",
-      "guaranteedStatus": "Italo 공식 보장편 목록 확인 결과(11/29 발표, 12/1 수정본 v2 재확인): 8911편(11:05)은 GARANTITO 표시 없음 → 보장편 아님(취소 가능). 대비책으로 보장편 8905편(08:05, GARANTITO)을 Flex 운임으로 예비 예약함(11/30).",
+      "guaranteedStatus": "Italo 공식 보장편 목록(v2, 12/2 재확인): 8911편(11:05)은 보장편 아님, 8905편(08:05)은 GARANTITO. Italo가 12/2 '보장 안 되는 열차 → 보장편 무료 변경' 셀프 서비스를 개시함(이름·성·티켓코드 입력). 8905편은 Flex로 별도 예비 예약 중(11/30).",
       "actions": [
-        "12/4 아침: 8911편 정상 운행이 공지되지 않으면 8905편(08:05, 2호차) 탑승",
-        "8911편이 Italo에 의해 취소되면 8911편 티켓 전액 환불 신청 (EU 철도승객권리 규정)",
-        "8911편이 정상 운행으로 확정되면 8905편 취소 시 80% 환불(Flex)",
-        "Italo 고객센터(해외: +39 06 07 08)에 8911→8905 무료 변경 가능 여부 문의 권장"
+        "Italo 무료 변경 서비스(italotreno.com/it/self-repro)에서 8911편 티켓을 보장편으로 무료 변경 가능 — 별도 예약한 8905편(Flex)과 중복되지 않게 정리",
+        "12/4 아침: 8905편(08:05) 탑승",
+        "8911편이 Italo에 의해 취소되면 미사용 티켓 환불 신청",
+        "문의: Italo 고객센터(해외: +39 06 07 08)"
       ],
       "links": [
+        {
+          "label": "Italo 보장편 무료 변경 (Modifica il tuo viaggio)",
+          "url": "https://www.italotreno.com/it/self-repro"
+        },
         {
           "label": "Italo 보장편 목록 PDF (3~4 dicembre, 수정본 v2)",
           "url": "https://www.italotreno.com/-/media/Images/content/pdf/sciopero/2026/11/lista_treni_garantiti_03122026_v2.pdf"
@@ -132,7 +136,7 @@
           "url": "https://tg24.sky.it/cronaca/2026/11/25/sciopero-4-dicembre-treni-mezzi"
         }
       ],
-      "updatedAt": "2026-12-01",
+      "updatedAt": "2026-12-02",
       "guaranteedTrains": [
         "8905"
       ]
